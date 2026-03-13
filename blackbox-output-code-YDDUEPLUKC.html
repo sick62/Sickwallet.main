@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICKwallet Pro - Premium Crypto Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-glow: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --primary-dark: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --success-glow: linear-gradient(135deg, #10b981, #34d399);
+            --gold-glow: linear-gradient(135deg, #f59e0b, #fbbf24);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --bg-gradient: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 30%, #16213e 70%, #0f172a 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(16, 185, 129, 0.2) 0%, transparent 50%);
+            z-index: -1;
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-glow);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .wallet-id {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            font-weight: 500;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 20px 16px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: rgba(99,102,241,0.3);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .profit { background: var(--success-glow); }
+        .withdrawl { background: var(--gold-glow); }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15));
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            padding: 30px 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(99,102,241,0.3);
+            box-shadow: 0 20px 40px rgba(99,102,241,0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .balance-amount {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #fef3c7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+        }
+
+        /* Crypto Holdings */
+        .crypto-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .crypto-item {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .crypto-item:hover {
+            border-color: rgba(99,102,241,0.3);
+            transform: translateX(4px);
+        }
+
+        .crypto-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .crypto-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+        }
+
+        .crypto-details h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .crypto-value {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .crypto-amount {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Income History */
+        .income-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .income-item {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .income-item:hover {
+            border-color: rgba(16,185,129,0.3);
+            transform: translateY(-1px);
+        }
+
+        .income-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .income-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--success-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        .income-details h5 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .income-date {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .income-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-glow);
+            color: white;
+            box-shadow: 0 10px 30px rgba(99,102,241,0.4);
+        }
+
+        .btn-success {
+            background: var(--success-glow);
+            color: white;
+            box-shadow: 0 10px 30px rgba(16,185,129,0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Share Section */
+        .share-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 15px 0; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div>
+                    <div class="logo-text">SICKwallet</div>
+                    <div class="wallet-id">Premium Account #SW2478910</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon profit">
+                    <i class="fas fa-chart-line-up"></i>
+                </div>
+                <div class="stat-value">+$880</div>
+                <div class="stat-label">Last Month Profit</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon withdrawl">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-value">29 Dec 2025</div>
+                <div class="stat-label">Last Withdrawal</div>
+            </div>
+        </div>
+
+        <!-- Main Balance -->
+        <div class="balance-card">
+            <div class="balance-amount">$24,000</div>
+            <div class="balance-label">
+                <i class="fas fa-coins"></i> Total Portfolio Value
+            </div>
+            <div style="font-size: 14px; margin-top: 12px; opacity: 0.8;">
+                ৳ 1,000,000 BDT Equivalent
+            </div>
+        </div>
+
+        <!-- Crypto Holdings -->
+        <div class="crypto-section">
+            <div class="section-title">
+                <i class="fas fa-coins"></i> Crypto Holdings
+            </div>
+            <div class="crypto-item">
+                <div class="crypto-info">
+                    <div class="crypto-icon">
+                        <i class="fab fa-bitcoin"></i>
+                    </div>
+                    <div class="crypto-details">
+                        <h4>Bitcoin (BTC)</h4>
+                        <div class="crypto-value">$58,200 | +2.4%</div>
+                    </div>
+                </div>
+                <div class="crypto-amount">0.99 BTC</div>
+            </div>
+            <div class="crypto-item">
+                <div class="crypto-info">
+                    <div class="crypto-icon" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">
+                        <i class="fab fa-ethereum"></i>
+                    </div>
+                    <div class="crypto-details">
+                        <h4>Ethereum (ETH)</h4>
+                        <div class="crypto-value">$3,250 | +1.8%</div>
+                    </div>
+                </div>
+                <div class="crypto-amount">0.88 ETH</div>
+            </div>
+        </div>
+
+        <!-- Current Withdrawal -->
+        <div class="crypto-section">
+            <div class="section-title">
+                <i class="fas fa-clock"></i> Current Withdrawal
+            </div>
+            <div style="background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(245,101,101,0.2)); border: 1px solid rgba(239,68,68,0.3); border-radius: 20px; padding: 25px; text-align: center;">
+                <div style="font-size: 28px; font-weight: 700; color: #fee2e2; margin-bottom: 15px;">৳ 600,000</div>
+                <div style="font-size: 14px; color: rgba(255,255,255,0.8); margin-bottom: 20px;">Processing Time Remaining</div>
+                <div id="timer" style="font-size: 48px; font-weight: 800; color: #ef4444; font-family: 'Courier New', monospace; letter-spacing: 4px;">12:00:00</div>
+            </div>
+        </div>
+
+        <!-- Income History -->
+        <div class="crypto-section">
+            <div class="section-title">
+                <i class="fas fa-history"></i> Last 30 Days Income
+            </div>
+            <div class="income-history" id="incomeList">
+                <!-- Income items will be populated by JS -->
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary">
+                <i class="fas fa-search"></i>
+                Check Status
+            </button>
+            <button class="btn btn-success">
+                <i class="fas fa-plus"></i>
+                Deposit
+            </button>
+        </div>
+
+        <!-- Share Section -->
+        <div class="share-section">
+            <div style="font-size: 14px; margin-bottom: 15px; opacity: 0.9;">
+                <i class="fas fa-share-alt"></i> Share Portfolio
+            </div>
+            <button class="btn btn-primary" onclick="sharePortfolio()" style="padding: 12px 20px; font-size: 14px;">
+                <i class="fas fa-share"></i> Share Link
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Live Timer
+        let timeLeft = 12 * 60 * 60;
+        function updateTimer() {
+            const hours = Math.floor(timeLeft / 3600);
+            const minutes = Math.floor((timeLeft % 3600) / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${hours.toString().pad
